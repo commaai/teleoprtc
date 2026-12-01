@@ -1,6 +1,6 @@
 import dataclasses
 
-from libdatachannel import Description
+from libdatachannel import parse_sdp
 
 
 @dataclasses.dataclass
@@ -15,23 +15,19 @@ def parse_info_from_offer(sdp: str) -> StreamingMediaInfo:
   """
   helper function to parse info about outgoing and incoming streams from an offer sdp
   """
-  desc = Description(sdp, Description.Type.Offer)
+  desc = parse_sdp(sdp)
   n_video = 0
   expected_audio_track = False
   incoming_audio_track = False
-  incoming_datachannel = desc.has_application()
+  incoming_datachannel = desc["has_application"]
 
-  for i in range(desc.media_count()):
-    media = desc.media(i)
-    if media is None:
-      continue
-    direction = media.direction()
-    if media.type() == "video" and direction in (Description.Direction.RecvOnly, Description.Direction.SendRecv):
+  for kind, _, direction, _ in desc["media"]:
+    if kind == "video" and direction in ("recvonly", "sendrecv"):
       n_video += 1
-    elif media.type() == "audio":
-      if direction in (Description.Direction.RecvOnly, Description.Direction.SendRecv):
+    elif kind == "audio":
+      if direction in ("recvonly", "sendrecv"):
         expected_audio_track = True
-      if direction in (Description.Direction.SendOnly, Description.Direction.SendRecv):
+      if direction in ("sendonly", "sendrecv"):
         incoming_audio_track = True
 
   return StreamingMediaInfo(n_video, expected_audio_track, incoming_audio_track, incoming_datachannel)
