@@ -16,7 +16,7 @@ classifiers = [
   "Operating System :: OS Independent",
 ]
 dependencies = [
-  "libdatachannel-py>=2026.1.0.dev2",
+  "comma-deps-libdatachannel>=0.24.6.0",
 ]
 
 [project.optional-dependencies]
@@ -27,6 +27,9 @@ dev = [
   "pytest-asyncio",
   "pytest-xdist"
 ]
+
+[tool.setuptools]
+packages = ["teleoprtc"]
 
 [project.urls]
 "Homepage" = "https://github.com/commaai/teleoprtc"
